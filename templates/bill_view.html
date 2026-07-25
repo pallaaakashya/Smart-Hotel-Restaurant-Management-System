@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block page_title %}Bill {{ bill['bill_number'] }}{% endblock %}
+{% block content %}
+
+<div class="card" style="max-width:520px; margin:0 auto;">
+  <div style="text-align:center;">
+    {% if g_settings.logo_path %}
+      <img src="{{ url_for('static', filename=g_settings.logo_path) }}" style="width:60px;height:60px;object-fit:contain;">
+    {% endif %}
+    <h2 style="margin:6px 0 0;">{{ g_settings.hotel_name }}</h2>
+    <div class="muted">{{ g_settings.address }}</div>
+    {% if g_settings.gst_number %}<div class="muted">GST: {{ g_settings.gst_number }}</div>{% endif %}
+    {% if g_settings.phone %}<div class="muted">Phone: {{ g_settings.phone }}</div>{% endif %}
+  </div>
+  <hr style="margin:14px 0; border-color:var(--border);">
+
+  <div class="flex-between"><span class="muted">Bill No</span><strong>{{ bill['bill_number'] }}</strong></div>
+  <div class="flex-between"><span class="muted">Date</span><strong>{{ bill['created_at'] }}</strong></div>
+
+  {% if customer %}
+  <hr style="margin:14px 0; border-color:var(--border);">
+  <div style="display:flex; gap:14px; align-items:center;">
+    {% if customer['image_path'] %}
+    <img src="{{ url_for('static', filename=customer['image_path']) }}" style="width:64px;height:64px;border-radius:12px;object-fit:cover;">
+    {% endif %}
+    <div>
+      <strong>{{ customer['name'] }}</strong><br>
+      <span class="muted">{{ customer['phone'] }}</span>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if room %}
+  <hr style="margin:14px 0; border-color:var(--border);">
+  <div class="flex-between"><span class="muted">Room</span><strong>{{ room['room_number'] }} ({{ room['room_type'] }})</strong></div>
+  {% endif %}
+
+  <hr style="margin:14px 0; border-color:var(--border);">
+  {% if bill['room_charge'] %}<div class="flex-between"><span>Room Charge</span><span>₹{{ '%.2f'|format(bill['room_charge']) }}</span></div>{% endif %}
+  {% if bill['food_charge'] %}<div class="flex-between"><span>Food Bill</span><span>₹{{ '%.2f'|format(bill['food_charge']) }}</span></div>{% endif %}
+  {% if bill['extra_bed'] %}<div class="flex-between"><span>Extra Bed</span><span>₹{{ '%.2f'|format(bill['extra_bed']) }}</span></div>{% endif %}
+  {% if bill['laundry'] %}<div class="flex-between"><span>Laundry</span><span>₹{{ '%.2f'|format(bill['laundry']) }}</span></div>{% endif %}
+  {% if bill['service_charge'] %}<div class="flex-between"><span>Service Charge</span><span>₹{{ '%.2f'|format(bill['service_charge']) }}</span></div>{% endif %}
+  {% if bill['parking'] %}<div class="flex-between"><span>Parking</span><span>₹{{ '%.2f'|format(bill['parking']) }}</span></div>{% endif %}
+  <div class="flex-between"><span class="muted">Subtotal</span><span>₹{{ '%.2f'|format(bill['total_before_tax']) }}</span></div>
+  <div class="flex-between"><span class="muted">GST ({{ bill['gst_percent'] }}%)</span><span>₹{{ '%.2f'|format(bill['gst_amount']) }}</span></div>
+  {% if bill['discount'] %}<div class="flex-between"><span class="muted">Discount</span><span>-₹{{ '%.2f'|format(bill['discount']) }}</span></div>{% endif %}
+  <hr style="margin:14px 0; border-color:var(--border);">
+  <div class="flex-between" style="font-size:1.2rem;"><strong>Grand Total</strong><strong>₹{{ '%.2f'|format(bill['grand_total']) }}</strong></div>
+  <div class="flex-between"><span class="muted">Advance Paid</span><span>₹{{ '%.2f'|format(bill['advance_paid']) }}</span></div>
+  <div class="flex-between"><span class="muted">Balance Due</span><span>₹{{ '%.2f'|format(bill['balance']) }}</span></div>
+
+  <div style="text-align:center; margin-top:16px;">
+    <div class="muted">{{ g_settings.footer_text }}</div>
+  </div>
+
+  <div style="text-align:center; margin-top:20px;">
+    <a href="{{ url_for('billing.download_bill_pdf', bill_id=bill['id']) }}" class="btn">⬇️ Download PDF Bill</a>
+    <a href="{{ url_for('billing.bill_history') }}" class="btn secondary">Back to History</a>
+  </div>
+</div>
+
+{% endblock %}

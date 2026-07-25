@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block page_title %}{{ 'Edit Room' if room else 'Add Room' }}{% endblock %}
+{% block content %}
+<div class="card-form">
+  <form method="POST" enctype="multipart/form-data">
+    <div class="form-grid">
+      <div>
+        <label>Room Number</label>
+        <input type="text" name="room_number" value="{{ room['room_number'] if room }}" required>
+      </div>
+      <div>
+        <label>Room Type</label>
+        <select name="room_type" id="roomType" required>
+          {% for p in prices %}
+          <option value="{{ p['room_type'] }}" data-price="{{ p['price'] }}" {{ 'selected' if room and room['room_type']==p['room_type'] }}>{{ p['room_type'] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Price (₹)</label>
+        <input type="number" step="0.01" name="price" id="roomPrice" value="{{ room['price'] if room else '' }}" required>
+      </div>
+      <div>
+        <label>Floor</label>
+        <input type="text" name="floor" value="{{ room['floor'] if room }}">
+      </div>
+      <div>
+        <label>Status</label>
+        <select name="status">
+          {% for s in ['available','occupied','cleaning','reserved'] %}
+          <option value="{{ s }}" {{ 'selected' if room and room['status']==s }}>{{ s|capitalize }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Room Image</label>
+        <input type="file" name="image" accept="image/*">
+      </div>
+      <div style="grid-column: 1 / -1;">
+        <label>Description</label>
+        <textarea name="description" rows="3">{{ room['description'] if room }}</textarea>
+      </div>
+    </div>
+    <button class="btn" style="margin-top:18px;" type="submit">{{ 'Save Changes' if room else 'Add Room' }}</button>
+    <a href="{{ url_for('rooms.rooms_list') }}" class="btn secondary" style="margin-top:18px;">Cancel</a>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+// Auto-fill price from the room type's current dynamic price (new rooms only)
+const roomType = document.getElementById('roomType');
+const roomPrice = document.getElementById('roomPrice');
+{% if not room %}
+roomType.addEventListener('change', () => {
+  const opt = roomType.options[roomType.selectedIndex];
+  roomPrice.value = opt.dataset.price;
+});
+if (!roomPrice.value) { roomType.dispatchEvent(new Event('change')); }
+{% endif %}
+</script>
+{% endblock %}

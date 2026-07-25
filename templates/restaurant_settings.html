@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block page_title %}Restaurant Settings{% endblock %}
+{% block content %}
+<div class="card-form">
+  <p class="muted">Changes here update automatically on every bill printed from now on — no coding required.</p>
+  <form method="POST" enctype="multipart/form-data">
+    <input type="hidden" name="existing_logo" value="{{ settings['logo_path'] }}">
+    <div class="form-grid">
+      <div>
+        <label>Hotel / Restaurant Name</label>
+        <input type="text" name="hotel_name" value="{{ settings['hotel_name'] }}" required>
+      </div>
+      <div>
+        <label>Logo</label>
+        <input type="file" name="logo" accept="image/*">
+        {% if settings['logo_path'] %}<div class="muted">Current: {{ settings['logo_path'] }}</div>{% endif %}
+      </div>
+      <div>
+        <label>Address</label>
+        <input type="text" name="address" value="{{ settings['address'] }}">
+      </div>
+      <div>
+        <label>GST Number</label>
+        <input type="text" name="gst_number" value="{{ settings['gst_number'] }}">
+      </div>
+      <div>
+        <label>Phone Number</label>
+        <input type="text" name="phone" value="{{ settings['phone'] }}">
+      </div>
+      <div>
+        <label>Email</label>
+        <input type="email" name="email" value="{{ settings['email'] }}">
+      </div>
+      <div>
+        <label>Bill Theme Color</label>
+        <input type="color" name="theme_color" value="{{ settings['theme_color'] }}">
+      </div>
+      <div>
+        <label>Bill Font</label>
+        <select name="bill_font">
+          {% for f in ['Helvetica','Times-Roman','Courier'] %}
+          <option value="{{ f }}" {{ 'selected' if settings['bill_font']==f }}>{{ f }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="grid-column: 1 / -1;">
+        <label>Footer Text</label>
+        <textarea name="footer_text" rows="2">{{ settings['footer_text'] }}</textarea>
+      </div>
+    </div>
+    <button class="btn" style="margin-top:18px;" type="submit">Save Settings</button>
+  </form>
+</div>
+{% endblock %}

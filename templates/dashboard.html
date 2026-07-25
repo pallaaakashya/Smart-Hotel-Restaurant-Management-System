@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="grid">
+  <div class="card stat">
+    <span class="label">Total Rooms</span>
+    <span class="value">{{ total_rooms }}</span>
+    <div class="progress"><span style="width:100%"></span></div>
+  </div>
+  <div class="card stat">
+    <span class="label">Available Rooms</span>
+    <span class="value" style="color:#16a34a">{{ available }}</span>
+    <div class="progress"><span style="width:{{ (available/total_rooms*100) if total_rooms else 0 }}%; background:#16a34a"></span></div>
+  </div>
+  <div class="card stat">
+    <span class="label">Occupied Rooms</span>
+    <span class="value" style="color:#dc2626">{{ occupied }}</span>
+    <div class="progress"><span style="width:{{ (occupied/total_rooms*100) if total_rooms else 0 }}%; background:#dc2626"></span></div>
+  </div>
+  <div class="card stat">
+    <span class="label">Today's Income</span>
+    <span class="value">₹{{ '%.2f'|format(today_income) }}</span>
+    <span class="delta">Updated live</span>
+  </div>
+  <div class="card stat">
+    <span class="label">Restaurant Orders Today</span>
+    <span class="value">{{ restaurant_orders_today }}</span>
+  </div>
+  <div class="card stat">
+    <span class="label">AC Rooms</span>
+    <span class="value">{{ ac_rooms }}</span>
+  </div>
+  <div class="card stat">
+    <span class="label">Non-AC Rooms</span>
+    <span class="value">{{ non_ac_rooms }}</span>
+  </div>
+  <div class="card stat">
+    <a href="{{ url_for('billing.billing_form') }}" class="btn" style="text-align:center;">⚡ Quick Billing</a>
+  </div>
+</div>
+
+<h3 class="section-title">Income Trend (last 7 days)</h3>
+<div class="card">
+  <canvas id="incomeChart" height="80"></canvas>
+</div>
+
+<div class="grid" style="margin-top:20px;">
+  <div class="card">
+    <h3 style="margin-top:0;">Room Status</h3>
+    <canvas id="roomStatusChart"></canvas>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0;">Recent Bills</h3>
+    <table>
+      <thead><tr><th>Bill No</th><th>Amount</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for b in recent_bills %}
+        <tr>
+          <td><a href="{{ url_for('billing.view_bill', bill_id=b['id']) }}">{{ b['bill_number'] }}</a></td>
+          <td>₹{{ '%.2f'|format(b['grand_total']) }}</td>
+          <td>{{ b['created_at'] }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="muted">No bills yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if low_stock %}
+<h3 class="section-title">⚠️ Low Stock Alerts</h3>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Item</th><th>Quantity</th><th>Threshold</th></tr></thead>
+    <tbody>
+      {% for item in low_stock %}
+      <tr><td>{{ item['item_name'] }}</td><td>{{ item['quantity'] }} {{ item['unit'] }}</td><td>{{ item['low_stock_threshold'] }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const incomeLabels = {{ income_trend | map(attribute='d') | list | tojson }};
+const incomeData = {{ income_trend | map(attribute='total') | list | tojson }};
+new Chart(document.getElementById('incomeChart'), {
+  type: 'line',
+  data: {
+    labels: incomeLabels,
+    datasets: [{ label: 'Income (₹)', data: incomeData, borderColor: '#4f46e5', backgroundColor: 'rgba(79,70,229,.15)', fill: true, tension: .35 }]
+  },
+  options: { plugins: { legend: { display: false } } }
+});
+
+const statusLabels = {{ room_status_counts | map(attribute='status') | list | tojson }};
+const statusData = {{ room_status_counts | map(attribute='c') | list | tojson }};
+new Chart(document.getElementById('roomStatusChart'), {
+  type: 'doughnut',
+  data: {
+    labels: statusLabels,
+    datasets: [{ data: statusData, backgroundColor: ['#16a34a','#dc2626','#ca8a04','#1d4ed8','#94a3b8'] }]
+  }
+});
+</script>
+{% endblock %}

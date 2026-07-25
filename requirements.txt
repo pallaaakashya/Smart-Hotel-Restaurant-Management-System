@@ -1,0 +1,11 @@
+Flask>=3.0
+opencv-contrib-python>=4.8
+Pillow>=10.0
+reportlab>=4.0
+qrcode>=7.4
+Werkzeug>=3.0
+
+# Optional upgrade path: swap OpenCV LBPH recognition (utils/face_utils.py)
+# for the more accurate dlib-based face_recognition library if you're
+# willing to install a C++ compiler + cmake on the deployment machine:
+# face_recognition>=1.3.0

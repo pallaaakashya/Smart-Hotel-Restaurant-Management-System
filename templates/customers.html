@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block page_title %}Customers{% endblock %}
+{% block content %}
+<div class="flex-between">
+  <h3 class="section-title" style="margin:0;">Guests</h3>
+  <a href="{{ url_for('customers.customer_checkin') }}" class="btn">+ New Check-In</a>
+</div>
+
+<div class="table-wrap" style="margin-top:14px;">
+  <table>
+    <thead>
+      <tr><th>Photo</th><th>Name</th><th>Phone</th><th>Room</th><th>Check In</th><th>Check Out</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for c in customers %}
+      <tr>
+        <td>
+          {% if c['image_path'] %}
+            <img src="{{ url_for('static', filename=c['image_path']) }}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;">
+          {% else %}—{% endif %}
+        </td>
+        <td>{{ c['name'] }}</td>
+        <td>{{ c['phone'] }}</td>
+        <td>{{ c['room_number'] or '—' }}</td>
+        <td>{{ c['check_in'] or '—' }}</td>
+        <td>{{ c['check_out'] or '—' }}</td>
+        <td><span class="badge {{ c['status'] }}">{{ c['status']|replace('_',' ')|capitalize }}</span></td>
+        <td>
+          {% if c['status'] == 'checked_in' %}
+          <form method="POST" action="{{ url_for('customers.customer_checkout', customer_id=c['id']) }}" style="display:inline;">
+            <button class="btn small secondary" type="submit">Check Out</button>
+          </form>
+          {% endif %}
+          <a href="{{ url_for('billing.billing_form') }}" class="btn small outline">Bill</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="muted">No customers yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

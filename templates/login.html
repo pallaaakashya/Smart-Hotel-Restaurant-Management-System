@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login - Hotel Manager</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    body { display:flex; align-items:center; justify-content:center; min-height:100vh; background: linear-gradient(135deg,#4f46e5,#1e1b4b); }
+    .login-card { background:#fff; border-radius:16px; padding:36px; width:340px; box-shadow:0 20px 60px rgba(0,0,0,.3); }
+    .login-card h2 { margin-top:0; text-align:center; }
+    .login-card .btn { width:100%; margin-top:10px; }
+    .hint { font-size:0.78rem; color:#6b7280; margin-top:14px; text-align:center; }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <h2>🏨 Hotel Login</h2>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    <form method="POST">
+      <label>Username</label>
+      <input type="text" name="username" required autofocus>
+      <label style="margin-top:10px;">Password</label>
+      <input type="password" name="password" required>
+      <button class="btn" type="submit">Login</button>
+    </form>
+    <div class="hint">Default admin: <b>admin</b> / <b>admin123</b><br>Reception: <b>reception</b> / <b>reception123</b></div>
+  </div>
+</body>
+</html>

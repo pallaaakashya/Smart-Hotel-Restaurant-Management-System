@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block page_title %}Restaurant Orders{% endblock %}
+
+{% block content %}
+
+<div class="card-form">
+  <h4 style="margin-top:0;">New Order</h4>
+
+  <form method="POST" action="{{ url_for('orders.order_add') }}">
+    <div class="form-grid">
+      <div>
+        <label>Table Number</label>
+        <input type="text" name="table_number" required>
+      </div>
+
+      <div>
+        <label>Waiter</label>
+        <input type="text" name="waiter">
+      </div>
+    </div>
+
+    <h4 class="section-title">Items</h4>
+
+    <div id="itemRows">
+      <div class="form-grid" style="margin-bottom:8px;">
+        <select name="menu_item_id">
+          <option value="">— Select Item —</option>
+
+          {% for m in menu_items %}
+          <option value="{{ m['id'] }}">
+            {{ m['name'] }} (₹{{ "%.2f"|format(m['price']) }})
+          </option>
+          {% endfor %}
+
+        </select>
+
+        <input
+          type="number"
+          name="quantity"
+          min="1"
+          value="1"
+          placeholder="Qty">
+      </div>
+    </div>
+
+    <button
+      type="button"
+      id="addRowBtn"
+      class="btn secondary">
+      + Add Another Item
+    </button>
+
+    <br><br>
+
+    <button class="btn" type="submit">
+      Place Order
+    </button>
+
+  </form>
+</div>
+
+<h3 class="section-title">Active Orders</h3>
+
+<div class="grid">
+
+{% for od in order_data %}
+
+<div class="card">
+
+<div class="flex-between">
+<strong>Table {{ od["order"]["table_number"] }}</strong>
+
+<span class="badge {{ od["order"]["status"] }}">
+{{ od["order"]["status"]|capitalize }}
+</span>
+
+</div>
+
+<div class="muted">
+Waiter : {{ od["order"]["waiter"] or "—" }}
+</div>
+
+<ul style="padding-left:18px;">
+
+{% for it in od["items"] %}
+
+<li>
+{{ it["name"] }}
+×{{ it["quantity"] }}
+—
+₹{{ "%.2f"|format(it["price"]*it["quantity"]) }}
+</li>
+
+{% endfor %}
+
+</ul>
+
+<div style="font-weight:700;">
+Total : ₹{{ "%.2f"|format(od["total"]) }}
+</div>
+
+<div class="tag-row" style="margin-top:10px;">
+
+{% for s in ["pending","cooking","delivered","paid"] %}
+
+<form
+method="POST"
+action="{{ url_for('orders.order_status',
+order_id=od['order']['id'],
+new_status=s) }}">
+
+<button
+class="btn small {{ 'secondary' if od['order']['status']!=s }}"
+type="submit">
+
+{{ s|capitalize }}
+
+</button>
+
+</form>
+
+{% endfor %}
+
+</div>
+
+</div>
+
+{% else %}
+
+<p class="muted">No Orders Yet.</p>
+
+{% endfor %}
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+
+document.getElementById("addRowBtn").addEventListener("click",function(){
+
+const rows=document.getElementById("itemRows");
+
+const clone=rows.firstElementChild.cloneNode(true);
+
+clone.querySelector("select").selectedIndex=0;
+
+clone.querySelector("input").value=1;
+
+rows.appendChild(clone);
+
+});
+
+</script>
+
+{% endblock %}

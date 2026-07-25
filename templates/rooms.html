@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block page_title %}Room Management{% endblock %}
+{% block content %}
+
+<div class="flex-between">
+  <h3 class="section-title" style="margin:0;">Rooms</h3>
+  <a href="{{ url_for('rooms.room_add') }}" class="btn">+ Add Room</a>
+</div>
+
+<div class="room-grid" style="margin-top:14px;">
+  {% for r in rooms %}
+  <div class="room-tile {{ r['status'] }}">
+    <div>
+      <div style="font-size:1.1rem;">{{ r['room_number'] }}</div>
+      <div style="font-weight:400; font-size:0.8rem;">{{ r['room_type'] }}</div>
+      <div style="font-weight:400; font-size:0.78rem;">₹{{ '%.0f'|format(r['price']) }}</div>
+    </div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <a href="{{ url_for('rooms.room_edit', room_id=r['id']) }}" style="font-size:0.75rem; text-decoration:underline;">Edit</a>
+      <form method="POST" action="{{ url_for('rooms.room_delete', room_id=r['id']) }}" onsubmit="return confirm('Delete this room?')" style="display:inline;">
+        <button type="submit" style="background:none;border:none;color:#fff;text-decoration:underline;font-size:0.75rem;cursor:pointer;">Delete</button>
+      </form>
+    </div>
+  </div>
+  {% else %}
+  <p class="muted">No rooms yet. Click "Add Room" to create one.</p>
+  {% endfor %}
+</div>
+
+<h3 class="section-title">Change Room Status</h3>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Room</th><th>Type</th><th>Status</th><th>Set Status</th></tr></thead>
+    <tbody>
+      {% for r in rooms %}
+      <tr>
+        <td>{{ r['room_number'] }}</td>
+        <td>{{ r['room_type'] }}</td>
+        <td><span class="badge {{ r['status'] }}">{{ r['status']|capitalize }}</span></td>
+        <td>
+          <div class="tag-row">
+            {% for s in ['available','occupied','cleaning','reserved'] %}
+            <form method="POST" action="{{ url_for('rooms.room_status', room_id=r['id'], new_status=s) }}">
+              <button type="submit" class="btn small {{ 'secondary' if r['status']!=s }}">{{ s|capitalize }}</button>
+            </form>
+            {% endfor %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h3 class="section-title">Dynamic Pricing — no coding required</h3>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Room Type</th><th>Price (₹)</th><th></th></tr></thead>
+    <tbody>
+      {% for p in prices %}
+      <tr>
+        <td>
+          {{ p['room_type'] }}
+          <form id="price-form-{{ loop.index }}" method="POST" action="{{ url_for('rooms.update_pricing') }}" style="display:inline;">
+            <input type="hidden" name="room_type" value="{{ p['room_type'] }}">
+          </form>
+        </td>
+        <td><input type="number" step="0.01" name="price" form="price-form-{{ loop.index }}" value="{{ p['price'] }}" style="max-width:140px;"></td>
+        <td><button class="btn small" type="submit" form="price-form-{{ loop.index }}">Update</button></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card-form" style="margin-top:16px;">
+  <h4 style="margin-top:0;">Add a New Room Type</h4>
+  <form method="POST" action="{{ url_for('rooms.add_pricing_type') }}" class="form-grid">
+    <div>
+      <label>Room Type Name</label>
+      <input type="text" name="room_type" placeholder="e.g. Executive Suite" required>
+    </div>
+    <div>
+      <label>Price (₹)</label>
+      <input type="number" step="0.01" name="price" required>
+    </div>
+    <div style="align-self:end;">
+      <button class="btn" type="submit">Add Room Type</button>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

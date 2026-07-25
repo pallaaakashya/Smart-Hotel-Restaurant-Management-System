@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block page_title %}Backup / Export{% endblock %}
+{% block content %}
+
+<div class="card-form">
+  <p class="muted">Create a full backup of the database, bill PDFs, and uploaded photos/logos as a single .zip file.</p>
+  <form method="POST" action="{{ url_for('backup.create_backup') }}">
+    <button class="btn" type="submit">📦 Create New Backup</button>
+  </form>
+</div>
+
+<h3 class="section-title">Previous Backups</h3>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>File</th><th></th></tr></thead>
+    <tbody>
+      {% for b in backups %}
+      <tr>
+        <td>{{ b }}</td>
+        <td><a href="{{ url_for('backup.download_backup', filename=b) }}" class="btn small outline">Download</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="2" class="muted">No backups yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

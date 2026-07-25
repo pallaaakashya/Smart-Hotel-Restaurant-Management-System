@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block page_title %}Customer Check-In{% endblock %}
+{% block content %}
+
+<div class="grid" style="grid-template-columns: 340px 1fr;">
+  <div class="card">
+    <h4 style="margin-top:0;">Face Capture</h4>
+    <div class="webcam-box">
+      <video id="video" autoplay playsinline></video>
+      <canvas id="canvas" style="display:none;"></canvas>
+    </div>
+    <div style="margin-top:10px; display:flex; gap:8px;">
+      <button type="button" class="btn small" id="captureBtn">📸 Capture Photo</button>
+      <button type="button" class="btn small secondary" id="recheckBtn">🔍 Check Returning Guest</button>
+    </div>
+    <p class="muted" id="faceStatus" style="margin-top:10px;">Camera loading… allow browser camera access.</p>
+    <img id="preview" style="display:none; margin-top:10px; width:120px; border-radius:10px;">
+  </div>
+
+  <div class="card-form" style="max-width:none;">
+    <form method="POST" id="checkinForm">
+      <input type="hidden" name="photo_data" id="photoDataInput">
+      <div class="form-grid">
+        <div>
+          <label>Full Name</label>
+          <input type="text" name="name" id="nameInput" required>
+        </div>
+        <div>
+          <label>Phone</label>
+          <input type="text" name="phone" id="phoneInput">
+        </div>
+        <div>
+          <label>Aadhar Number</label>
+          <input type="text" name="aadhar_number" id="aadharInput">
+        </div>
+        <div>
+          <label>Gender</label>
+          <select name="gender" id="genderInput">
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div style="grid-column: 1 / -1;">
+          <label>Address</label>
+          <input type="text" name="address" id="addressInput">
+        </div>
+        <div>
+          <label>Check-In Date</label>
+          <input type="date" name="check_in" required>
+        </div>
+        <div>
+          <label>Check-Out Date</label>
+          <input type="date" name="check_out">
+        </div>
+        <div>
+          <label>Number of Guests</label>
+          <input type="number" name="guests" value="1" min="1">
+        </div>
+        <div>
+          <label>Purpose of Visit</label>
+          <input type="text" name="purpose" placeholder="Business / Leisure / Other">
+        </div>
+        <div>
+          <label>Vehicle Number</label>
+          <input type="text" name="vehicle_number">
+        </div>
+        <div>
+          <label>Assign Room</label>
+          <select name="room_id">
+            <option value="">— Not decided yet —</option>
+            {% for r in available_rooms %}
+            <option value="{{ r['id'] }}">{{ r['room_number'] }} ({{ r['room_type'] }}) — ₹{{ '%.0f'|format(r['price']) }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <button class="btn" style="margin-top:18px;" type="submit">Check In Customer</button>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const video = document.getElementById('video');
+const canvas = document.getElementById('canvas');
+const status = document.getElementById('faceStatus');
+const preview = document.getElementById('preview');
+const photoDataInput = document.getElementById('photoDataInput');
+
+navigator.mediaDevices.getUserMedia({ video: true })
+  .then(stream => { video.srcObject = stream; status.textContent = 'Camera ready. Click Capture when the guest is in frame.'; })
+  .catch(err => { status.textContent = 'Camera unavailable: ' + err.message + ' (you can still check in without a photo).'; });
+
+function grabFrame() {
+  canvas.width = video.videoWidth || 320;
+  canvas.height = video.videoHeight || 240;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', 0.85);
+}
+
+document.getElementById('captureBtn').addEventListener('click', () => {
+  const dataUrl = grabFrame();
+  photoDataInput.value = dataUrl;
+  preview.src = dataUrl;
+  preview.style.display = 'block';
+  status.textContent = 'Photo captured ✓';
+});
+
+document.getElementById('recheckBtn').addEventListener('click', async () => {
+  status.textContent = 'Checking for a returning guest…';
+  const dataUrl = grabFrame();
+  try {
+    const res = await fetch("{{ url_for('customers.recognize') }}", {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ photo_data: dataUrl })
+    });
+    const result = await res.json();
+    if (result.match) {
+      status.textContent = `✓ Recognized returning guest: ${result.customer.name}`;
+      document.getElementById('nameInput').value = result.customer.name || '';
+      document.getElementById('phoneInput').value = result.customer.phone || '';
+      document.getElementById('aadharInput').value = result.customer.aadhar_number || '';
+      document.getElementById('addressInput').value = result.customer.address || '';
+    } else {
+      status.textContent = 'No match found — treating as a new guest.';
+    }
+  } catch (e) {
+    status.textContent = 'Recognition check failed: ' + e.message;
+  }
+});
+</script>
+{% endblock %}

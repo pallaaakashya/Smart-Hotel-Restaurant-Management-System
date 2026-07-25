@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block page_title %}Reports{% endblock %}
+{% block content %}
+
+<div class="tag-row">
+  {% for p in ['daily','weekly','monthly','yearly'] %}
+  <a href="{{ url_for('reports.reports', period=p) }}" class="btn small {{ 'secondary' if period != p }}">{{ p|capitalize }}</a>
+  {% endfor %}
+</div>
+
+<h3 class="section-title">Income ({{ period|capitalize }})</h3>
+<div class="card"><canvas id="incomeChart" height="80"></canvas></div>
+
+<div class="grid" style="margin-top:20px;">
+  <div class="card">
+    <h4 style="margin-top:0;">Income by Room Type</h4>
+    <canvas id="roomTypeChart"></canvas>
+  </div>
+  <div class="card">
+    <h4 style="margin-top:0;">Room vs Food Revenue</h4>
+    <canvas id="roomFoodChart"></canvas>
+  </div>
+  <div class="card">
+    <h4 style="margin-top:0;">Top Menu Items</h4>
+    <table>
+      <thead><tr><th>Item</th><th>Qty Sold</th></tr></thead>
+      <tbody>
+        {% for item in top_menu_items %}
+        <tr><td>{{ item['name'] }}</td><td>{{ item['qty'] }}</td></tr>
+        {% else %}
+        <tr><td colspan="2" class="muted">No order data yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+new Chart(document.getElementById('incomeChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ income_rows | map(attribute='period') | list | tojson }},
+    datasets: [{ label: 'Income (₹)', data: {{ income_rows | map(attribute='total') | list | tojson }}, backgroundColor: '#4f46e5' }]
+  },
+  options: { plugins: { legend: { display: false } } }
+});
+
+new Chart(document.getElementById('roomTypeChart'), {
+  type: 'pie',
+  data: {
+    labels: {{ room_type_income | map(attribute='label') | list | tojson }},
+    datasets: [{ data: {{ room_type_income | map(attribute='total') | list | tojson }}, backgroundColor: ['#4f46e5','#16a34a','#f59e0b','#dc2626','#0ea5e9','#a855f7'] }]
+  }
+});
+
+new Chart(document.getElementById('roomFoodChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Room', 'Food'],
+    datasets: [{ data: [{{ food_vs_room['room_total'] }}, {{ food_vs_room['food_total'] }}], backgroundColor: ['#4f46e5','#f59e0b'] }]
+  }
+});
+</script>
+{% endblock %}

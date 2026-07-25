@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block page_title %}Inventory{% endblock %}
+{% block content %}
+
+<div class="card-form">
+  <h4 style="margin-top:0;">Add / Restock Item</h4>
+  <form method="POST" action="{{ url_for('inventory.inventory_add') }}" class="form-grid">
+    <div><label>Item Name</label><input type="text" name="item_name" required></div>
+    <div><label>Quantity</label><input type="number" step="0.01" name="quantity" required></div>
+    <div>
+      <label>Unit</label>
+      <select name="unit">
+        {% for u in ['kg','g','l','ml','pcs'] %}<option value="{{ u }}">{{ u }}</option>{% endfor %}
+      </select>
+    </div>
+    <div><label>Low Stock Alert Below</label><input type="number" step="0.01" name="low_stock_threshold" value="5"></div>
+    <div style="align-self:end;"><button class="btn" type="submit">Save</button></div>
+  </form>
+</div>
+
+<div class="table-wrap" style="margin-top:16px;">
+  <table>
+    <thead><tr><th>Item</th><th>Quantity</th><th>Threshold</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td>{{ item['item_name'] }}</td>
+        <td>{{ item['quantity'] }} {{ item['unit'] }}</td>
+        <td>{{ item['low_stock_threshold'] }}</td>
+        <td>
+          {% if item['quantity'] <= item['low_stock_threshold'] %}
+          <span class="badge occupied">Low Stock</span>
+          {% else %}
+          <span class="badge available">OK</span>
+          {% endif %}
+        </td>
+        <td>
+          <form method="POST" action="{{ url_for('inventory.inventory_delete', item_id=item['id']) }}" onsubmit="return confirm('Remove this item?')" style="display:inline;">
+            <button class="btn small danger" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="muted">No inventory items yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
